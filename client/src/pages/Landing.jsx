@@ -197,7 +197,7 @@ function Hero() {
 
 						<div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center sm:gap-5 lg:justify-start">
 							<Link
-								to="/signup"
+								to="/dashboard"
 								className="flex w-full items-center justify-center gap-2.5 rounded-full bg-brand px-7 py-3.5 text-[15px] font-semibold text-white shadow-xl shadow-brand/30 transition hover:bg-brand-dark sm:w-auto"
 							>
 								Get Started
