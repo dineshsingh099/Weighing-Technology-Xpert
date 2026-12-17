@@ -17,3 +17,7 @@ class UserResponseSchema(BaseModel):
     company_name: str
     email: str
     phone: str
+
+class LoginSchema(BaseModel):
+    email: str
+    password: str

@@ -5,6 +5,7 @@ Backend API for the WTX application, built with **FastAPI**, **SQLAlchemy** and 
 ## Features
 
 - User registration with duplicate email and phone detection
+- User login with JWT access token (configurable expiry)
 - Secure password hashing with Argon2 (via `pwdlib`)
 - Request validation and response filtering with Pydantic v2 (password hashes are never returned)
 - Automatic table creation on startup
@@ -20,6 +21,7 @@ Backend API for the WTX application, built with **FastAPI**, **SQLAlchemy** and 
 | Database         | PostgreSQL (`psycopg` driver) |
 | Validation       | Pydantic v2                   |
 | Password hashing | pwdlib (Argon2)               |
+| Authentication   | JWT (PyJWT)                   |
 | Configuration    | python-dotenv                 |
 
 ## Project Structure
@@ -87,6 +89,9 @@ Create a `.env` file inside the `server/` folder:
 HOST=127.0.0.1
 PORT=5001
 DB_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/DB_NAME
+SECRET_KEY=your_long_random_secret_key
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
 ```
 
 | Variable | Description                  | Default     |
@@ -94,6 +99,9 @@ DB_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/DB_NAME
 | `HOST`   | Host the server binds to     | `127.0.0.1` |
 | `PORT`   | Port the server listens on   | `5001`      |
 | `DB_URL` | PostgreSQL connection string | none (required) |
+| `SECRET_KEY` | Secret used to sign JWT tokens (use 32+ random characters) | none (required) |
+| `ALGORITHM` | JWT signing algorithm | none (required, use `HS256`) |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime in minutes | none (required) |
 
 If your password contains special characters (such as `@`), URL-encode them.
 
@@ -168,6 +176,45 @@ curl -X POST http://127.0.0.1:5001/user/register \
   -d '{"name":"Rahul Sharma","company_name":"WTX Pvt Ltd","email":"rahul@example.com","phone":"9876543210","password":"Test@1234"}'
 ```
 
+### Login
+
+`POST /user/login`
+
+**Request body**
+
+```json
+{
+  "email": "rahul@example.com",
+  "password": "Test@1234"
+}
+```
+
+**Success response: `200 OK`**
+
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+The token is a JWT signed with `SECRET_KEY`. Its payload contains the user id (`_id`) and an expiry time (`exp`), set by `ACCESS_TOKEN_EXPIRE_MINUTES`.
+
+**Error responses**
+
+| Status | Meaning                          | Example body                                   |
+| ------ | -------------------------------- | ---------------------------------------------- |
+| `404`  | No user with this email          | `{"detail": "User not found"}`                 |
+| `401`  | Password does not match          | `{"detail": "Incorrect password"}`             |
+| `422`  | Missing or invalid request field | Validation details listed by FastAPI           |
+
+**Example with curl**
+
+```bash
+curl -X POST http://127.0.0.1:5001/user/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"rahul@example.com","password":"Test@1234"}'
+```
+
 ## Database
 
 The `users` table is created automatically with the following columns:
@@ -196,19 +243,22 @@ SELECT id, name, email FROM users;
 | `ModuleNotFoundError: No module named 'src'`    | Run the server from the `server/` folder, not from inside `src/`.                                           |
 | `ModuleNotFoundError: No module named 'routes'` | An import is missing the `src.` prefix. All internal imports must start with `src.`.                        |
 | `relation "users" does not exist`               | The model was not imported before `create_all`. Confirm `src/main.py` imports `src.models.userModel`.       |
-| `404 Not Found` on a route                      | Check the URL. The correct path is `/user/register` (singular).                                             |
+| `404 Not Found` on a route                      | Check the URL. The correct paths are `/user/register` and `/user/login` (singular).                         |
 | Hashing error on register                       | Install the Argon2 extra: `pip install "pwdlib[argon2]"`.                                                   |
 | `TypeError` reading `DB_URL`                    | The `.env` file is missing or not located in `server/`.                                                     |
+| `TypeError` reading `ACCESS_TOKEN_EXPIRE_MINUTES` | Add `SECRET_KEY`, `ALGORITHM` and `ACCESS_TOKEN_EXPIRE_MINUTES` to `.env`.                                |
+| `401 Incorrect password` on login               | The password does not match the one used at registration.                                                   |
 
 ## Security Notes
 
 - Never commit the `.env` file. It is listed in `.gitignore`.
 - Passwords are stored only as Argon2 hashes.
+- Keep `SECRET_KEY` private and long (32+ random characters). Anyone who knows it can forge login tokens.
 - API responses use dedicated response schemas, so sensitive fields are excluded.
 
 ## Roadmap
 
-- Login endpoint with JWT authentication
+- Protected routes that verify the JWT token
 - User listing and profile endpoints
 - Database migrations with Alembic
 - Automated tests with pytest

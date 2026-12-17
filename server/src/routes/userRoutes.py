@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from src.controllers.userController import register
+from src.controllers.userController import register, login
 from src.db.connection import get_db
-from src.schemas.userSchema import UserResponseSchema, UserSchema
+from src.schemas.userSchema import UserResponseSchema, UserSchema, LoginSchema
 
 user_router = APIRouter(prefix="/user", tags=["User"])
 
@@ -15,3 +15,11 @@ user_router = APIRouter(prefix="/user", tags=["User"])
 )
 def register_user(body: UserSchema, db: Session = Depends(get_db)):
     return register(body, db)
+
+
+@user_router.post(
+    "/login",
+    status_code=status.HTTP_200_OK,
+)
+def login_user(body: LoginSchema, db: Session = Depends(get_db)):
+    return login(body, db)
