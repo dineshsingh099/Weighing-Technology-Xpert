@@ -1,4 +1,4 @@
-from fastapi import HTTPException, status
+from fastapi import HTTPException, status, Request
 from pwdlib import PasswordHash
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 from src.models.userModel import UserModel
 from src.schemas.userSchema import UserSchema, LoginSchema
 import jwt
+from jwt.exceptions import InvalidTokenError
+
 from src.config.settings import settings
 from datetime import datetime, timedelta, timezone
 
@@ -61,9 +63,32 @@ def login(body: LoginSchema, db: Session):
     exp_time = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
 
     token = jwt.encode(
-        {"_id": user.id, "exp": exp_time},
+        {"_id": user.id, "exp": exp_time.timestamp()},
         settings.SECRET_KEY,
         algorithm=settings.ALGORITHM,
     )
 
     return {"token": token}
+
+
+def is_authenticated(request: Request, db: Session):
+    try:
+        token = request.headers.get("Authorization")
+        if not token:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="you are unauthorized")
+
+        token = token.split(" ")[-1]
+
+        data = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+
+        user_id = data.get("_id")
+
+        user = db.query(UserModel).filter(UserModel.id == user_id).first()
+
+        if not user:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="unauthorized")
+
+        return user
+
+    except InvalidTokenError:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="unauthorized")

@@ -6,6 +6,7 @@ Backend API for the WTX application, built with **FastAPI**, **SQLAlchemy** and 
 
 - User registration with duplicate email and phone detection
 - User login with JWT access token (configurable expiry)
+- Token check endpoint (`/user/is_auth`) that returns the logged-in user
 - Secure password hashing with Argon2 (via `pwdlib`)
 - Request validation and response filtering with Pydantic v2 (password hashes are never returned)
 - Automatic table creation on startup
@@ -215,6 +216,44 @@ curl -X POST http://127.0.0.1:5001/user/login \
   -d '{"email":"rahul@example.com","password":"Test@1234"}'
 ```
 
+### Check authentication
+
+`GET /user/is_auth`
+
+Verifies the JWT token and returns the logged-in user. Send the token received from login in the `Authorization` header.
+
+**Request header**
+
+```
+Authorization: Bearer <token>
+```
+
+**Success response: `200 OK`**
+
+```json
+{
+  "id": 1,
+  "name": "Rahul Sharma",
+  "company_name": "WTX Pvt Ltd",
+  "email": "rahul@example.com",
+  "phone": "9876543210"
+}
+```
+
+**Error responses**
+
+| Status | Meaning                                                        | Example body                                |
+| ------ | -------------------------------------------------------------- | ------------------------------------------- |
+| `401`  | `Authorization` header is missing                              | `{"detail": "you are unauthorized"}`        |
+| `401`  | Token is invalid or expired, or the user no longer exists      | `{"detail": "unauthorized"}`                |
+
+**Example with curl**
+
+```bash
+curl http://127.0.0.1:5001/user/is_auth \
+  -H "Authorization: Bearer <token>"
+```
+
 ## Database
 
 The `users` table is created automatically with the following columns:
@@ -243,11 +282,12 @@ SELECT id, name, email FROM users;
 | `ModuleNotFoundError: No module named 'src'`    | Run the server from the `server/` folder, not from inside `src/`.                                           |
 | `ModuleNotFoundError: No module named 'routes'` | An import is missing the `src.` prefix. All internal imports must start with `src.`.                        |
 | `relation "users" does not exist`               | The model was not imported before `create_all`. Confirm `src/main.py` imports `src.models.userModel`.       |
-| `404 Not Found` on a route                      | Check the URL. The correct paths are `/user/register` and `/user/login` (singular).                         |
+| `404 Not Found` on a route                      | Check the URL. The correct paths are `/user/register`, `/user/login` and `/user/is_auth` (singular).       |
 | Hashing error on register                       | Install the Argon2 extra: `pip install "pwdlib[argon2]"`.                                                   |
 | `TypeError` reading `DB_URL`                    | The `.env` file is missing or not located in `server/`.                                                     |
 | `TypeError` reading `ACCESS_TOKEN_EXPIRE_MINUTES` | Add `SECRET_KEY`, `ALGORITHM` and `ACCESS_TOKEN_EXPIRE_MINUTES` to `.env`.                                |
 | `401 Incorrect password` on login               | The password does not match the one used at registration.                                                   |
+| `401 unauthorized` on `/user/is_auth`           | Send the header as `Authorization: Bearer <token>`. The token may be expired, so log in again.              |
 
 ## Security Notes
 
@@ -258,7 +298,7 @@ SELECT id, name, email FROM users;
 
 ## Roadmap
 
-- Protected routes that verify the JWT token
+- Reusable dependency to protect other routes with the JWT token
 - User listing and profile endpoints
 - Database migrations with Alembic
 - Automated tests with pytest
