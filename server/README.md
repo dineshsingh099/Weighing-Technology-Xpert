@@ -30,6 +30,7 @@ Backend API for the WTX application, built with **FastAPI**, **SQLAlchemy** and 
 ```
 server/
 ├── .env                    # Environment variables (not committed)
+├── .env.example            # Sample environment file
 ├── .gitignore
 ├── requirements.txt
 ├── server.py               # Application entry point
@@ -45,6 +46,8 @@ server/
     │   └── userSchema.py   # Pydantic request/response schemas
     ├── controllers/
     │   └── userController.py   # Business logic
+    ├── middlewares/
+    │   └── auth.py         # is_authenticated dependency that protects routes
     └── routes/
         └── userRoutes.py   # API endpoints
 ```
@@ -93,6 +96,7 @@ DB_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/DB_NAME
 SECRET_KEY=your_long_random_secret_key
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
+CORS_ORIGINS=http://localhost:5173,http://localhost:3000
 ```
 
 | Variable | Description                  | Default     |
@@ -101,8 +105,9 @@ ACCESS_TOKEN_EXPIRE_MINUTES=30
 | `PORT`   | Port the server listens on   | `5001`      |
 | `DB_URL` | PostgreSQL connection string | none (required) |
 | `SECRET_KEY` | Secret used to sign JWT tokens (use 32+ random characters) | none (required) |
-| `ALGORITHM` | JWT signing algorithm | none (required, use `HS256`) |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime in minutes | none (required) |
+| `ALGORITHM` | JWT signing algorithm | `HS256` |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime in minutes | `30` |
+| `CORS_ORIGINS` | Comma-separated frontend origins allowed to call the API | `http://localhost:5173,http://localhost:3000` |
 
 If your password contains special characters (such as `@`), URL-encode them.
 
@@ -285,7 +290,6 @@ SELECT id, name, email FROM users;
 | `404 Not Found` on a route                      | Check the URL. The correct paths are `/user/register`, `/user/login` and `/user/is_auth` (singular).       |
 | Hashing error on register                       | Install the Argon2 extra: `pip install "pwdlib[argon2]"`.                                                   |
 | `TypeError` reading `DB_URL`                    | The `.env` file is missing or not located in `server/`.                                                     |
-| `TypeError` reading `ACCESS_TOKEN_EXPIRE_MINUTES` | Add `SECRET_KEY`, `ALGORITHM` and `ACCESS_TOKEN_EXPIRE_MINUTES` to `.env`.                                |
 | `401 Incorrect password` on login               | The password does not match the one used at registration.                                                   |
 | `401 unauthorized` on `/user/is_auth`           | Send the header as `Authorization: Bearer <token>`. The token may be expired, so log in again.              |
 
@@ -293,12 +297,12 @@ SELECT id, name, email FROM users;
 
 - Never commit the `.env` file. It is listed in `.gitignore`.
 - Passwords are stored only as Argon2 hashes.
+- Protect any route by adding `user: UserModel = Depends(is_authenticated)` from `src.middlewares.auth`.
 - Keep `SECRET_KEY` private and long (32+ random characters). Anyone who knows it can forge login tokens.
 - API responses use dedicated response schemas, so sensitive fields are excluded.
 
 ## Roadmap
 
-- Reusable dependency to protect other routes with the JWT token
 - User listing and profile endpoints
 - Database migrations with Alembic
 - Automated tests with pytest
