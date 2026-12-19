@@ -1,4 +1,3 @@
-import React from "react";
 import { ArrowRight, Phone } from "lucide-react";
 
 export default function Hero() {
@@ -7,7 +6,7 @@ export default function Hero() {
 			id="home"
 			className="relative flex items-center min-h-[calc(100dvh-4.5rem)] w-full overflow-hidden px-4 sm:px-12 lg:px-12 xl:px-40 py-12 text-gray-900 dark:text-white"
 		>
-			<div className="pointer-events-none absolute -top-24 left-0 w-[560px] max-w-full h-[320px] rounded-full bg-linear-to-r from-blue-500/20 via-indigo-500/20 to-violet-500/20 blur-3xl" />
+			<div className="pointer-events-none absolute -top-24 left-0 w-140 max-w-full h-80 rounded-full bg-linear-to-r from-blue-500/20 via-indigo-500/20 to-violet-500/20 blur-3xl" />
 
 			<div className="relative w-full mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 items-center gap-12 lg:gap-16">
 				<div className="flex flex-col items-center lg:items-start gap-5 text-center lg:text-left">
