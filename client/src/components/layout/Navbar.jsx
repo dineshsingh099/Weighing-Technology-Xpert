@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { Menu, X, Sun, Moon, LogIn } from "lucide-react";
 import { Link } from "react-router-dom";
 
+const navLinks = ["Home", "About", "Services", "Features", "Contact"];
+
 export default function Navbar({ theme, setTheme }) {
 	const [isOpen, setIsOpen] = useState(false);
 	const [active, setActive] = useState("Home");
-
-	const navLinks = ["Home", "About", "Services", "Features", "Contact"];
 
 	const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
 
@@ -32,12 +32,45 @@ export default function Navbar({ theme, setTheme }) {
 		};
 	}, []);
 
+	useEffect(() => {
+		const updateActive = () => {
+			const found = navLinks
+				.map((link) => ({
+					link,
+					el: document.getElementById(link.toLowerCase()),
+				}))
+				.filter((item) => item.el);
+
+			let current = "Home";
+
+			found.forEach(({ link, el }) => {
+				if (el.getBoundingClientRect().top <= 120) current = link;
+			});
+
+			const atBottom =
+				window.innerHeight + window.scrollY >=
+				document.documentElement.scrollHeight - 4;
+
+			if (atBottom && found.length) current = found[found.length - 1].link;
+
+			setActive(current);
+		};
+
+		updateActive();
+		window.addEventListener("scroll", updateActive, { passive: true });
+		window.addEventListener("resize", updateActive);
+		return () => {
+			window.removeEventListener("scroll", updateActive);
+			window.removeEventListener("resize", updateActive);
+		};
+	}, []);
+
 	const ThemeIcon = theme === "dark" ? Sun : Moon;
 
 	return (
 		<>
 			<header className="fixed top-0 inset-x-0 z-30 h-18 backdrop-blur-xl bg-white/90 dark:bg-gray-900/90 border-b border-gray-200 dark:border-gray-800 transition-colors duration-300">
-				<div className="mx-auto flex lg:grid lg:grid-cols-[1fr_auto_1fr] h-full max-w-7xl items-center justify-between px-4 sm:px-8 lg:px-12">
+				<div className="flex lg:grid lg:grid-cols-[1fr_auto_1fr] h-full w-full items-center justify-between px-4 sm:px-6 lg:px-8">
 					<h1 className="flex shrink-0 items-center gap-1 text-2xl font-extrabold tracking-[0.18em] select-none lg:justify-self-start">
 						<span className="bg-linear-to-r from-blue-600 via-indigo-600 to-violet-600 dark:from-sky-400 dark:via-blue-400 dark:to-violet-400 bg-clip-text text-transparent">
 							WTX
