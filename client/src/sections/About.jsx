@@ -53,11 +53,11 @@ export default function About() {
 					</p>
 				</div>
 
-				<div className="flex flex-col gap-3">
+				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
 					{benefits.map(({ icon: Icon, title, text }) => (
 						<div
 							key={title}
-							className="flex items-center gap-4 px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 transition-colors duration-300"
+							className="flex items-start sm:items-center gap-4 px-5 py-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-blue-500 dark:hover:border-blue-500 transition-colors duration-300"
 						>
 							<div className="flex shrink-0 items-center justify-center w-10 h-10 rounded-full bg-linear-to-r from-blue-600 via-indigo-600 to-violet-600 text-white">
 								<Icon size={18} />

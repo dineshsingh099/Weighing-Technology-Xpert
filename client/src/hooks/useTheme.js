@@ -7,7 +7,7 @@ const getSaved = () => {
 		const saved = localStorage.getItem("theme");
 		if (saved === "light" || saved === "dark") return saved;
 	} catch {
-		/* storage blocked */
+		return null;
 	}
 	return null;
 };
@@ -17,33 +17,25 @@ const getSystem = () =>
 		? "dark"
 		: "light";
 
+const setMeta = (name, content) => {
+	let meta = document.querySelector(`meta[name="${name}"]`);
+	if (!meta) {
+		meta = document.createElement("meta");
+		meta.name = name;
+		document.head.appendChild(meta);
+	}
+	meta.content = content;
+};
+
 export default function useTheme() {
 	const [theme, setThemeState] = useState(() => getSaved() ?? getSystem());
 
-	// Apply theme to <html> and tell the browser which scheme the page uses,
-	// so Chrome's own "dark mode" does not double-invert the page.
 	useEffect(() => {
-		const root = document.documentElement;
-		root.classList.toggle("dark", theme === "dark");
-
-		let meta = document.querySelector('meta[name="color-scheme"]');
-		if (!meta) {
-			meta = document.createElement("meta");
-			meta.name = "color-scheme";
-			document.head.appendChild(meta);
-		}
-		meta.content = theme === "dark" ? "dark" : "light";
-
-		let themeColor = document.querySelector('meta[name="theme-color"]');
-		if (!themeColor) {
-			themeColor = document.createElement("meta");
-			themeColor.name = "theme-color";
-			document.head.appendChild(themeColor);
-		}
-		themeColor.content = theme === "dark" ? "#0f172a" : "#ffffff";
+		document.documentElement.classList.toggle("dark", theme === "dark");
+		setMeta("color-scheme", theme);
+		setMeta("theme-color", theme === "dark" ? "#0f172a" : "#ffffff");
 	}, [theme]);
 
-	// Follow the phone/browser dark mode live, until the user picks a theme manually.
 	useEffect(() => {
 		const mql = window.matchMedia(query);
 		const onChange = (e) => {
@@ -53,13 +45,12 @@ export default function useTheme() {
 		return () => mql.removeEventListener("change", onChange);
 	}, []);
 
-	// Manual choice (toggle button) is remembered.
 	const setTheme = useCallback((next) => {
 		setThemeState(next);
 		try {
 			localStorage.setItem("theme", next);
 		} catch {
-			/* storage blocked */
+			return;
 		}
 	}, []);
 

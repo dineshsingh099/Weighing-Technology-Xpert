@@ -43,7 +43,7 @@ export default function Contact() {
 			id="contact"
 			className="relative flex items-center lg:min-h-[calc(100dvh-4.5rem)] w-full overflow-hidden px-4 sm:px-12 lg:px-12 xl:px-40 py-14 sm:py-16 lg:py-14 text-gray-900 dark:text-white"
 		>
-			<div className="pointer-events-none absolute -bottom-24 right-0 w-140 max-w-full h-80 rounded-full bg-linear-to-r from-blue-500/15 via-indigo-500/15 to-violet-500/15 blur-3xl" />
+			<div className="pointer-events-none absolute -bottom-32 right-0 w-140 max-w-full h-64 rounded-full bg-linear-to-r from-blue-500/15 via-indigo-500/15 to-violet-500/15 blur-3xl" />
 
 			<div className="relative w-full mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-16">
 				<div className="flex flex-col items-center lg:items-start gap-5 text-center lg:text-left">
@@ -67,28 +67,28 @@ export default function Contact() {
 						back to you shortly.
 					</p>
 
-					<div className="mt-2 w-full max-w-lg flex flex-col gap-4 text-left">
+					<div className="mt-2 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 lg:max-w-lg gap-3 text-left">
 						{details.map(({ icon: Icon, label, value, href }) => (
-							<div key={label} className="flex items-center gap-4">
+							<div key={label} className="flex items-center gap-4 min-w-0 px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
 								<div className="flex shrink-0 items-center justify-center w-11 h-11 rounded-full border border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-800">
 									<Icon
 										size={20}
 										className="text-blue-600 dark:text-sky-400"
 									/>
 								</div>
-								<div className="flex flex-col">
+								<div className="flex min-w-0 flex-col">
 									<span className="text-sm text-slate-500 dark:text-slate-400">
 										{label}
 									</span>
 									{href ? (
 										<a
 											href={href}
-											className="text-base font-semibold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-sky-400 transition-colors"
+											className="text-base font-semibold break-words text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-sky-400 transition-colors"
 										>
 											{value}
 										</a>
 									) : (
-										<span className="text-base font-semibold text-slate-900 dark:text-white">
+										<span className="text-base font-semibold break-words text-slate-900 dark:text-white">
 											{value}
 										</span>
 									)}
