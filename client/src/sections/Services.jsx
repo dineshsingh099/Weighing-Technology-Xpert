@@ -27,7 +27,7 @@ export default function Services() {
 	return (
 		<div
 			id="services"
-			className="relative flex items-center min-h-[calc(100dvh-4.5rem)] w-full overflow-hidden px-4 sm:px-12 lg:px-12 xl:px-40 py-16 sm:py-20 text-gray-900 dark:text-white"
+			className="relative flex items-center lg:min-h-[calc(100dvh-4.5rem)] w-full overflow-hidden px-4 sm:px-12 lg:px-12 xl:px-40 py-14 sm:py-16 lg:py-20 text-gray-900 dark:text-white"
 		>
 			<div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-160 max-w-full h-75 rounded-full bg-linear-to-r from-blue-500/15 via-indigo-500/15 to-violet-500/15 blur-3xl" />
 

@@ -44,7 +44,7 @@ export default function Features() {
 	return (
 		<div
 			id="features"
-			className="relative flex items-center min-h-[calc(100dvh-4.5rem)] w-full overflow-hidden px-4 sm:px-12 lg:px-12 xl:px-40 py-10 sm:py-12 bg-slate-50 dark:bg-slate-950 border-y border-slate-200 dark:border-slate-900 text-gray-900 dark:text-white transition-colors duration-300"
+			className="relative flex items-center lg:min-h-[calc(100dvh-4.5rem)] w-full overflow-hidden px-4 sm:px-12 lg:px-12 xl:px-40 py-14 sm:py-16 lg:py-12 bg-slate-50 dark:bg-slate-950 border-y border-slate-200 dark:border-slate-900 text-gray-900 dark:text-white transition-colors duration-300"
 		>
 			<div className="relative w-full mx-auto max-w-7xl flex flex-col items-center gap-8 sm:gap-10">
 				<div className="flex flex-col items-center gap-3 text-center">

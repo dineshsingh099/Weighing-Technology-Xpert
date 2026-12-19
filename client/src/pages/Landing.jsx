@@ -11,7 +11,7 @@ function Landing() {
 	const [theme, setTheme] = useTheme();
 
 	return (
-		<div className="min-h-screen bg-white text-gray-900 dark:bg-black dark:text-white transition-colors duration-300">
+		<div className="min-h-dvh bg-white text-gray-900 dark:bg-black dark:text-white transition-colors duration-300">
 			<Navbar theme={theme} setTheme={setTheme} />
 			<Hero />
 			<About />

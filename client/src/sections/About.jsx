@@ -27,7 +27,7 @@ export default function About() {
 	return (
 		<div
 			id="about"
-			className="relative flex items-center min-h-[calc(100dvh-4.5rem)] w-full overflow-hidden px-4 sm:px-12 lg:px-12 xl:px-40 py-16 sm:py-20 bg-slate-50 dark:bg-slate-950 border-y border-slate-200 dark:border-slate-900 text-gray-900 dark:text-white transition-colors duration-300"
+			className="relative flex items-center lg:min-h-[calc(100dvh-4.5rem)] w-full overflow-hidden px-4 sm:px-12 lg:px-12 xl:px-40 py-14 sm:py-16 lg:py-20 bg-slate-50 dark:bg-slate-950 border-y border-slate-200 dark:border-slate-900 text-gray-900 dark:text-white transition-colors duration-300"
 		>
 			<div className="relative w-full mx-auto max-w-7xl grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-16">
 				<div className="flex flex-col items-center lg:items-start gap-5 text-center lg:text-left">

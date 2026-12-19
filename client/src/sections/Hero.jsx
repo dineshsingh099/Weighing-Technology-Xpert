@@ -4,7 +4,7 @@ export default function Hero() {
 	return (
 		<div
 			id="home"
-			className="relative flex items-center min-h-[calc(100dvh-4.5rem)] w-full overflow-hidden px-4 sm:px-12 lg:px-12 xl:px-40 py-12 text-gray-900 dark:text-white"
+			className="relative flex items-center lg:min-h-[calc(100dvh-4.5rem)] w-full overflow-hidden px-4 sm:px-12 lg:px-12 xl:px-40 py-10 sm:py-14 lg:py-12 text-gray-900 dark:text-white"
 		>
 			<div className="pointer-events-none absolute -top-24 left-0 w-140 max-w-full h-80 rounded-full bg-linear-to-r from-blue-500/20 via-indigo-500/20 to-violet-500/20 blur-3xl" />
 
