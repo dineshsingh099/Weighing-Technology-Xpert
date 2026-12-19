@@ -1,9 +1,13 @@
-import React from 'react'
+import { Routes, Route } from "react-router-dom";
+import Landing from "./pages/Landing";
 
 function App() {
-  return (
-    <div>App</div>
-  )
+	return (
+		<Routes>
+			<Route path="/" element={<Landing />} />
+			
+		</Routes>
+	);
 }
 
-export default App
+export default App;
